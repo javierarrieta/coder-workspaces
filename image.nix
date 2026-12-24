@@ -5,6 +5,16 @@ let
     doCheck = false;
   });
 
+  # pkgs.clang's wrapper ships /bin/cc and /bin/c++ alongside clang, which
+  # collide with gcc-wrapper's /bin/cc and /bin/c++ in the buildEnv below.
+  # Expose only the clang driver names Blood needs; the wrapper script still
+  # resolves its store-absolute paths when invoked through these symlinks.
+  clangBin = pkgs.runCommand "clang-bin" { } ''
+    mkdir -p $out/bin
+    ln -s ${pkgs.clang}/bin/clang $out/bin/clang
+    ln -s ${pkgs.clang}/bin/clang++ $out/bin/clang++
+  '';
+
   # nixpkgs-unstable (this flake's input) ships bun 1.3.13; bun 1.4.0 is newer.
   # Prefer the official prebuilt binary over rebuilding from source. NOTE: the
   # release-asset download can be non-deterministic across environments (a
@@ -40,7 +50,7 @@ pkgs.dockerTools.buildImage {
       cacert
       gcc
       # Clang + lld for native builds (Blood requires Clang 16+ and lld).
-      clang
+      clangBin
       lld
       gnumake
       binutils
