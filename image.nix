@@ -39,6 +39,9 @@ pkgs.dockerTools.buildImage {
       curl
       cacert
       gcc
+      # Clang + lld for native builds (Blood requires Clang 16+ and lld).
+      clang
+      lld
       gnumake
       binutils
       findutils
