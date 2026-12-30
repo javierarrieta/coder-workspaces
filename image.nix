@@ -256,6 +256,11 @@ pkgs.dockerTools.buildImage {
     # at /lib: the CLI's musl probe would then pick the Alpine/musl server,
     # whose musl node cannot run against the glibc libraries wired above.
     touch /etc/NIXOS
+    # zsh's NixOS compatibility shim sources this file when /etc/NIXOS exists.
+    # This image gets its environment from config.Env, not a full NixOS system.
+    cat > /etc/set-environment <<'EOF'
+    export __NIXOS_SET_ENVIRONMENT_DONE=1
+    EOF
     cat > /etc/os-release <<'EOF'
     NAME="NixOS"
     ID=nixos
